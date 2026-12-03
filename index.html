@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Painel de irrigação por pivô central – Soja safra 26/27">
+<meta name="theme-color" content="#0b5cab">
+<title>Irrigação de Pivô · Soja 26/27</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💧</text></svg>">
+<style>
+:root{--bg:#f4f7fb;--card:#fff;--tx:#12263a;--mu:#5b6b7c;--bd:#dfe6ee;--p:#0b5cab;--a:#19b5c9;--w:#e8590c;--g:#2f9e44;--r:#c92a2a;--wbg:#fff4e6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1621;--card:#16212f;--tx:#e8eef5;--mu:#93a4b6;--bd:#26364a;--p:#4a9be8;--a:#2fd0e3;--w:#ff8a4c;--g:#5fd075;--r:#ff6b6b;--wbg:#3a2614;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1621;--card:#16212f;--tx:#e8eef5;--mu:#93a4b6;--bd:#26364a;--p:#4a9be8;--a:#2fd0e3;--w:#ff8a4c;--g:#5fd075;--r:#ff6b6b;--wbg:#3a2614;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0 auto;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:16px;padding-top:max(16px,env(safe-area-inset-top));max-width:1200px;line-height:1.4}
+h1{font-size:22px;margin:0}small,.mu{color:var(--mu)}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.brand{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{height:44px;width:auto;display:block;padding-right:14px;border-right:1px solid var(--bd)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .logo{filter:invert(1)}}
+:root[data-theme="dark"] .logo{filter:invert(1)}
+@media (max-width:600px){.logo{height:34px;border-right:0;padding-right:0}}
+.right{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--bd);border-radius:10px;overflow:hidden;background:var(--card)}
+.seg button,.btn{border:0;background:none;color:var(--tx);padding:8px 12px;font-size:13px;cursor:pointer;font-family:inherit}
+.seg button+button{border-left:1px solid var(--bd)}
+.seg button.on{background:var(--p);color:#fff}
+.btn{border:1px solid var(--bd);border-radius:10px;background:var(--card)}
+.btn:hover,.seg button:not(.on):hover{background:var(--bg)}
+.btn.pri{background:var(--p);border-color:var(--p);color:#fff;font-weight:600}
+.btn.pri:hover{filter:brightness(1.1);background:var(--p)}
+.btn:disabled{opacity:.5;cursor:default}
+select,input[type=search],input[type=date]{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;padding:8px 10px;font-size:13px;font-family:inherit}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px}
+.k{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px}
+.k span{font-size:12px;color:var(--mu)}.k b{display:block;font-size:26px;margin-top:2px}
+.k i{font-style:normal;font-size:12px;color:var(--mu)}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:14px}
+.c h2{font-size:15px;margin:0 0 10px}
+.box{position:relative;height:340px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--bg);border:1px solid var(--w);color:var(--w);border-radius:20px;padding:4px 10px;font-size:12px}
+.chip.crit{border-color:var(--r);color:var(--r)}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 8px;text-align:right;border-bottom:1px solid var(--bd);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+#tb th{cursor:pointer;user-select:none;color:var(--mu);font-weight:600;position:sticky;top:0;background:var(--card)}
+th.s::after{content:" ▼"}th.s.asc::after{content:" ▲"}
+tbody tr:hover{background:var(--bg)}
+.bad{color:var(--r);font-weight:600}.good{color:var(--g)}
+footer{text-align:center;font-size:12px;color:var(--mu);margin:20px 0 8px}
+.err{padding:20px;text-align:center;color:var(--r)}
+/* upload / revisão */
+#drop{position:fixed;inset:0;background:rgba(11,92,171,.15);border:4px dashed var(--p);display:none;align-items:center;justify-content:center;font-size:22px;font-weight:600;color:var(--p);z-index:50;pointer-events:none}
+#drop.show{display:flex}
+dialog{border:1px solid var(--bd);border-radius:16px;background:var(--card);color:var(--tx);padding:0;width:min(1100px,96vw);max-height:92vh}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.dh{padding:14px 16px;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.dh h2{margin:0;font-size:17px}
+.db{padding:14px 16px;overflow:auto;max-height:calc(92vh - 130px)}
+.df{padding:12px 16px;border-top:1px solid var(--bd);display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.bar{height:10px;background:var(--bg);border-radius:6px;overflow:hidden;border:1px solid var(--bd)}
+.bar div{height:100%;width:0;background:var(--p);transition:width .2s}
+#rv input{width:78px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:6px;padding:4px 6px;font:inherit;text-align:right}
+#rv input.n{width:58px;text-align:left}
+#rv input.x{border-color:var(--r);background:var(--wbg)}
+#rv tr.warn td:first-child{box-shadow:inset 4px 0 var(--w)}
+#rv th{color:var(--mu);font-weight:600;font-size:12px}
+.warns{font-size:13px;margin:0 0 12px;padding-left:18px;color:var(--w)}
+.ok{color:var(--g);font-size:13px;margin:0 0 12px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--g);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:60;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media (max-width:600px){.box{height:280px}.k b{font-size:22px}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <img src="logo.png" alt="Grupo Agroparanã" class="logo">
+    <div>
+      <h1>💧 Irrigação de Pivô · Soja 26/27</h1>
+      <small id="sub"></small>
+    </div>
+  </div>
+  <div class="right">
+    <button class="btn pri" id="up">📄 Enviar relatório PDF</button>
+    <input type="file" id="file" accept="application/pdf,.pdf" hidden>
+    <div class="seg" id="fl" aria-label="Filtrar lado">
+      <button class="on" data-v="T">Todas</button><button data-v="A">A</button><button data-v="B">B</button>
+    </div>
+    <button class="btn" id="theme" title="Alternar tema">🌓</button>
+  </div>
+</header>
+
+<section class="kpis" id="kpis"></section>
+
+<section class="c">
+  <div class="ctl">
+    <div class="seg" id="mt"></div>
+    <div class="seg" id="gr"><button class="on" data-v="parcela">Parcela</button><button data-v="pivo">Pivô</button></div>
+    <div class="seg" id="so"><button class="on" data-v="n">Ordem</button><button data-v="s">Ranking</button></div>
+  </div>
+  <div class="box"><canvas id="c1"></canvas></div>
+  <small>Barras escuras: acima da média · claras: abaixo · linha laranja tracejada: média</small>
+</section>
+
+<section class="c">
+  <h2>Irrigação × Chuva × ETc por pivô (mm)</h2>
+  <div class="box"><canvas id="c2"></canvas></div>
+</section>
+
+<section class="c">
+  <h2>Irrigação efetiva × Estresse por parcela</h2>
+  <div class="box"><canvas id="c3"></canvas></div>
+  <small>Cada ponto é uma parcela. Canto inferior direito = melhor situação (alta eficiência, baixo estresse).</small>
+</section>
+
+<section class="c">
+  <h2>⚠️ Irrigação efetiva abaixo de <span id="limTxt">85</span>%</h2>
+  <div class="chips" id="cr"></div>
+</section>
+
+<section class="c">
+  <div class="ctl" style="justify-content:space-between">
+    <h2 style="margin:0">Tabela de parcelas</h2>
+    <div class="right">
+      <input type="search" id="q" placeholder="Buscar parcela (ex.: 07)">
+      <button class="btn" id="csv">⬇️ Exportar CSV</button>
+    </div>
+  </div>
+  <div class="tw"><table id="tb"><thead></thead><tbody></tbody></table></div>
+</section>
+
+<footer>
+  Arraste o PDF semanal para a página ou use “Enviar relatório PDF”. A leitura é feita no seu navegador; o arquivo não é enviado a nenhum servidor. Cada PDF novo substitui os números exibidos.
+</footer>
+
+<div id="drop">Solte o PDF do relatório aqui</div>
+<div id="toast" role="status"></div>
+
+<!-- Diálogo: processamento e revisão -->
+<dialog id="dlg">
+  <div class="dh"><h2 id="dT">Lendo relatório…</h2><span class="mu" id="dS"></span></div>
+  <div class="db" id="dB"></div>
+  <div class="df" id="dF"></div>
+</dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+/* ================== CONFIGURAÇÃO ================== */
+const CONFIG = {
+  safra: "Soja 26/27",
+  limiteEficiencia: 85,   // % – parcelas abaixo disso entram no alerta
+  limiteCritico: 75,      // % – destacadas em vermelho
+  libs: {
+    pdfjs: "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",
+    pdfjsWorker: "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js",
+    tesseract: "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"
+  },
+  /* Posição dos números na tela do relatório (fração da largura/altura da página).
+     Calibrado no layout "Parcelas › Resultado do Manejo". Só mexa se o layout do PDF mudar. */
+  ocr: {
+    larguraPx: 1866,
+    titulo: [0, .185, .5, .235],
+    linhaValores: [.29, .318],
+    colunas: { dm:[.115,.205], dp:[.205,.29], irr:[.295,.375], ch:[.375,.455], efm:[.465,.535], efp:[.565,.625], etp:[.645,.72], etc:[.725,.80], st:[.80,.89] },
+    ampliar: 2,                // recorte de cada número ampliado 2×
+    limiares: [200, 212, 225], // cada número é lido 3 vezes; vale a maioria
+    modelo: "ocr"              // pasta com eng.traineddata.gz (modelo "fast" do Tesseract)
+  }
+};
+
+/* Dados exibidos ao abrir a página (último relatório incluído no site).
+   Ao enviar um PDF, eles são substituídos na tela – nada é gravado.
+   [parcela, dias, irrigação mm, chuva mm, irrig. efetiva mm, irrig. efetiva %, ETp mm, ETc mm, estresse %] */
+const INICIAL = {data:"2026-12-02",parcelas:[
+ ["01A",48,117.22,194,85.45,92.49,176.06,169.33,3.82],["01B",48,109.58,194,78.49,92.61,176.06,168.97,4.03],
+ ["02A",47,112.86,204,90.39,89.11,173.51,168.52,2.87],["02B",47,100.36,204,81.82,88.65,173.51,168.52,2.88],
+ ["03A",71,193.08,240,166.06,98.52,307.66,294.78,4.19],["03B",71,178.99,240,152.33,98.61,307.66,294.26,4.35],
+ ["04A",72,193.14,319,172.37,99.01,313.84,299.87,4.45],["04B",72,183.27,319,172.37,99.01,313.84,298.45,4.90],
+ ["05A",68,195.77,281,152.55,98.82,289.83,276.33,4.66],["05B",68,168.16,271,152.17,98.57,289.83,275.96,4.79],
+ ["06A",65,183.45,220,148.84,95.65,272.26,259.93,4.53],["06B",65,186.29,220,160.96,95.96,272.26,259.93,4.53],
+ ["07A",64,177.10,241,157.76,99.11,270.56,257.29,4.90],["07B",64,169.87,241,150.53,99.06,270.56,257.29,4.90],
+ ["08A",56,162.72,236,136.98,95.12,226.18,220.54,2.49],["08B",56,136.63,236,129.60,94.86,226.18,220.54,2.49],
+ ["09A",61,205.30,242,150.89,97.95,250.76,242.56,3.27],["09B",61,205.31,242,150.90,97.95,250.76,242.56,3.27],
+ ["10A",62,198.80,248,141.47,92.37,251.95,240.64,4.49],["10B",62,184.05,248,131.85,95.26,251.95,240.64,4.49],
+ ["11A",44,107.93,171,90.04,96.91,163.23,154.94,5.08],["11B",44,100.26,171,82.79,97.13,163.23,154.06,5.62],
+ ["12A",42,72.12,195,60.13,92.70,153.55,146.92,4.32],["12B",42,72.12,195,60.13,92.70,153.55,146.92,4.32],
+ ["13A",51,111.54,246,83.63,89.71,190.73,185.37,2.81],["13B",51,111.54,246,83.63,89.71,190.73,185.37,2.81],
+ ["14A",55,119.77,261,116.23,97.04,180.97,178.21,1.52],["14B",55,123.95,261,120.41,97.14,180.97,178.35,1.45],
+ ["15A",50,143.53,262,99.31,80.16,190.27,186.95,1.74],["15B",50,143.53,262,99.31,80.16,190.27,187.06,1.69],
+ ["16A",55,128.61,323,120.09,93.37,215.74,210.92,2.23],["16B",55,128.61,323,120.09,93.37,215.74,210.92,2.23],
+ ["17A",42,117.95,200,83.93,91.36,149.20,141.50,5.16],["17B",42,95.02,200,68.37,89.59,149.20,141.00,5.50],
+ ["18A",37,104.25,220,60.06,72.20,122.45,117.65,3.92],["18B",37,108.22,220,52.69,69.49,122.45,117.65,3.92],
+ ["19A",36,96.88,201,52.62,76.88,121.82,114.34,6.14],["19B",36,89.51,201,45.25,74.09,121.82,114.34,6.14],
+ ["20A",58,143.90,254,122.61,90.17,232.13,224.78,3.17],["20B",58,151.82,254,123.32,85.70,232.13,224.78,3.17]
+]};
+
+/* ================== ESTADO ================== */
+const CAMPOS = ["d","irr","ch","efm","efp","etp","etc","st"];          // ordem no array (após o nome)
+let ATUAL = INICIAL, R = [];
+const S = {f:"T",m:"irr",g:"parcela",s:"n",tk:"n",ta:true,q:""};
+
+const $ = id=>document.getElementById(id);
+const avg = (a,k)=>a.length?a.reduce((s,x)=>s+x[k],0)/a.length:0;
+const fmt = (v,d=1)=>v==null||isNaN(v)?"–":v.toLocaleString("pt-BR",{minimumFractionDigits:d,maximumFractionDigits:d});
+const f1 = v=>fmt(v,1), f2 = v=>fmt(v,2);
+const css = v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const pivo = r=>r.n.slice(0,2);
+const dataBR = iso=>iso.split("-").reverse().join("/");
+const toObj = r=>{const o={n:r[0]};CAMPOS.forEach((k,i)=>o[k]=+r[i+1]);o.mmd=o.d?o.irr/o.d:0;return o};
+function carregar(rel){ATUAL=rel;R=rel.parcelas.map(toObj)}
+
+/* ================== DASHBOARD ================== */
+const M = {irr:["Irrigação (mm)","mm"],mmd:["Lâmina/dia","mm/dia"],ch:["Chuva (mm)","mm"],efp:["Irrig. efetiva (%)","%"],st:["Estresse (%)","%"]};
+const COLS = [["n","Parcela"],["d","Dias"],["irr","Irrigação (mm)"],["mmd","mm/dia"],["ch","Chuva (mm)"],["efm","Ef. (mm)"],["efp","Ef. (%)"],["etp","ETp (mm)"],["etc","ETc (mm)"],["st","Estresse (%)"]];
+
+const filtra = a=>a.filter(r=>S.f==="T"||r.n.endsWith(S.f));
+function porPivo(a){
+  const m={}; a.forEach(r=>(m[pivo(r)]??=[]).push(r));
+  return Object.entries(m).sort().map(([k,v])=>{const o={n:"P"+k};[...CAMPOS,"mmd"].forEach(x=>o[x]=avg(v,x));return o});
+}
+const dados = ()=>S.g==="pivo"?porPivo(filtra(R)):filtra(R);
+
+function kpis(){
+  const a=filtra(R), low=a.filter(r=>r.efp<CONFIG.limiteEficiencia).length;
+  const K=[["Irrigação média",f1(avg(a,"irr"))+" mm"],["Chuva média",f1(avg(a,"ch"))+" mm"],["Lâmina/dia",f2(avg(a,"mmd"))+" mm"],
+           ["Irrig. efetiva",f1(avg(a,"efp"))+" %"],["Estresse médio",f1(avg(a,"st"))+" %"],["Dias médios",f1(avg(a,"d"))],
+           ["Parcelas em alerta",low+" / "+a.length]];
+  $("kpis").innerHTML=K.map(k=>`<div class="k"><span>${k[0]}</span><b>${k[1]}</b></div>`).join("");
+}
+
+let c1,c2,c3;
+function graficos(){
+  if(typeof Chart==="undefined"){document.querySelectorAll(".box").forEach(b=>b.innerHTML='<div class="err">Não foi possível carregar os gráficos (sem internet?).</div>');return}
+  let a=dados(); if(S.s==="s") a=[...a].sort((x,y)=>y[S.m]-x[S.m]);
+  const av=avg(a,S.m), p=css("--p"), w=css("--w"), bd=css("--bd");
+  Chart.defaults.color=css("--mu"); Chart.defaults.font.family=getComputedStyle(document.body).fontFamily;
+
+  c1&&c1.destroy();
+  c1=new Chart($("c1"),{data:{labels:a.map(x=>x.n),datasets:[
+      {type:"bar",label:M[S.m][0],data:a.map(x=>x[S.m]),backgroundColor:a.map(x=>x[S.m]>=av?p:p+"66"),borderRadius:4},
+      {type:"line",label:"Média",data:a.map(()=>av),borderColor:w,borderDash:[6,4],pointRadius:0,borderWidth:2}]},
+    options:{maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.dataset.type==="line"?"Média: "+f1(c.parsed.y):f1(c.parsed.y)+" "+M[S.m][1]}}},
+      scales:{x:{grid:{display:false}},y:{grid:{color:bd},beginAtZero:true}}}});
+
+  const P=porPivo(filtra(R));
+  c2&&c2.destroy();
+  c2=new Chart($("c2"),{type:"bar",data:{labels:P.map(x=>x.n),datasets:[
+      {label:"Irrigação",data:P.map(x=>x.irr),backgroundColor:css("--a"),borderRadius:3},
+      {label:"Chuva",data:P.map(x=>x.ch),backgroundColor:p,borderRadius:3},
+      {label:"ETc",data:P.map(x=>x.etc),backgroundColor:w,borderRadius:3}]},
+    options:{maintainAspectRatio:false,scales:{x:{grid:{display:false}},y:{grid:{color:bd},beginAtZero:true}},plugins:{legend:{position:"bottom"},
+      tooltip:{callbacks:{label:c=>c.dataset.label+": "+f1(c.parsed.y)+" mm"}}}}});
+
+  const F=filtra(R);
+  c3&&c3.destroy();
+  c3=new Chart($("c3"),{type:"scatter",data:{datasets:[{label:"Parcelas",
+      data:F.map(r=>({x:r.efp,y:r.st,n:r.n})),
+      backgroundColor:F.map(r=>r.efp<CONFIG.limiteCritico?css("--r"):r.efp<CONFIG.limiteEficiencia?w:p),pointRadius:6,pointHoverRadius:8}]},
+    options:{maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.raw.n}: efetiva ${f1(c.raw.x)}% · estresse ${f2(c.raw.y)}%`}}},
+      scales:{x:{title:{display:true,text:"Irrigação efetiva (%)"},grid:{color:bd}},y:{title:{display:true,text:"Estresse (%)"},grid:{color:bd},beginAtZero:true}}}});
+
+}
+
+function alertas(){
+  $("limTxt").textContent=CONFIG.limiteEficiencia;
+  const low=filtra(R).filter(r=>r.efp<CONFIG.limiteEficiencia).sort((x,y)=>x.efp-y.efp);
+  $("cr").innerHTML=low.map(r=>`<span class="chip${r.efp<CONFIG.limiteCritico?" crit":""}">${r.n} · ${f1(r.efp)}%</span>`).join("")||"<small>Nenhuma parcela abaixo do limite ✅</small>";
+}
+
+function tabela(){
+  $("tb").tHead.innerHTML="<tr>"+COLS.map(([k,l])=>`<th data-k="${k}" class="${S.tk===k?"s"+(S.ta?" asc":""):""}">${l}</th>`).join("")+"</tr>";
+  let a=dados().filter(r=>r.n.toLowerCase().includes(S.q));
+  a.sort((x,y)=>{const v=S.tk==="n"?x.n.localeCompare(y.n):x[S.tk]-y[S.tk];return S.ta?v:-v});
+  $("tb").tBodies[0].innerHTML=a.map(r=>"<tr>"+COLS.map(([k])=>{
+    if(k==="n") return `<td><b>${r.n}</b></td>`;
+    const cls=k==="efp"?(r.efp<CONFIG.limiteEficiencia?"bad":"good"):"";
+    return `<td class="${cls}">${k==="d"&&S.g==="parcela"?r.d:k==="mmd"?f2(r[k]):f1(r[k])}</td>`}).join("")+"</tr>").join("")
+    ||`<tr><td colspan="${COLS.length}" class="mu" style="text-align:center">Nenhum resultado</td></tr>`;
+}
+
+function baixar(nome,conteudo,tipo){
+  const l=document.createElement("a"); l.href=URL.createObjectURL(new Blob([conteudo],{type:tipo}));
+  l.download=nome; document.body.appendChild(l); l.click(); l.remove(); setTimeout(()=>URL.revokeObjectURL(l.href),1000);
+}
+function exportarCSV(){
+  const a=dados(), linhas=[COLS.map(c=>c[1]).join(";")].concat(a.map(r=>COLS.map(([k])=>k==="n"?r.n:String(+r[k].toFixed(2)).replace(".",",")).join(";")));
+  baixar(`irrigacao_soja_${ATUAL.data}_${S.g}_${S.f}.csv`,"﻿"+linhas.join("\n"),"text/csv;charset=utf-8");
+}
+
+function draw(){
+  const piv=new Set(R.map(pivo)).size;
+  $("sub").textContent=`${R.length} parcelas · ${piv} pivôs · relatório de ${dataBR(ATUAL.data)}`;
+  kpis(); graficos(); alertas(); tabela();
+}
+
+/* ================== LEITURA DO PDF (OCR no navegador) ================== */
+const libCache={};
+function carregarScript(src){return libCache[src]??=new Promise((ok,er)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>er(new Error("Falha ao carregar "+src));document.head.appendChild(s)})}
+
+const dlg=$("dlg");
+function dialogo(titulo,sub,corpo,botoes){
+  $("dT").textContent=titulo; $("dS").textContent=sub||""; $("dB").innerHTML=corpo; $("dF").innerHTML="";
+  (botoes||[]).forEach(([t,cls,fn])=>{const b=document.createElement("button");b.className="btn "+(cls||"");b.textContent=t;b.onclick=fn;$("dF").appendChild(b)});
+  if(!dlg.open) dlg.showModal();
+}
+const progresso=(txt,frac)=>{$("dS").textContent=txt;const b=$("pb");if(b)b.style.width=Math.round(frac*100)+"%"};
+
+function recortar(src,x0,y0,x1,y1,escala,limiar){
+  const W=src.width,H=src.height,sx=Math.round(W*x0),sy=Math.round(H*y0),sw=Math.round(W*(x1-x0)),sh=Math.round(H*(y1-y0)),pad=20;
+  const c=document.createElement("canvas"); c.width=sw*escala+pad*2; c.height=sh*escala+pad*2;
+  const g=c.getContext("2d",{willReadFrequently:true}); g.fillStyle="#fff"; g.fillRect(0,0,c.width,c.height);
+  g.imageSmoothingEnabled=true; g.imageSmoothingQuality="high";
+  g.drawImage(src,sx,sy,sw,sh,pad,pad,sw*escala,sh*escala);
+  const im=g.getImageData(0,0,c.width,c.height),d=im.data;
+  for(let i=0;i<d.length;i+=4){const y=.299*d[i]+.587*d[i+1]+.114*d[i+2];const v=limiar==null?y:(y<limiar?0:255);d[i]=d[i+1]=d[i+2]=v;d[i+3]=255}
+  g.putImageData(im,0,0); return c;
+}
+/* Interpreta o texto lido. Todos os campos têm 2 casas decimais (ex.: 3,17), exceto os dias (inteiro). */
+function numero(txt,inteiro){
+  const s=(txt||"").replace(/[^\d,]/g,""); if(!s) return null;
+  if(inteiro){const m=s.match(/\d+/);return m?+m[0]:null}
+  let m=s.match(/(\d+),(\d{2})/); if(m) return parseFloat(m[1]+"."+m[2]);
+  m=s.match(/\d{3,}/); if(m) return parseFloat(m[0].slice(0,-2)+"."+m[0].slice(-2));   // vírgula não lida
+  return null;
+}
+function votar(vals){
+  const c={}; vals.forEach(v=>{if(v!=null)c[v]=(c[v]||0)+1});
+  const top=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];
+  if(!top) return {v:null,ok:false};
+  return {v:+top[0],ok:top[1]>vals.length/2};   // ok = maioria das leituras concorda
+}
+
+async function lerPDF(file){
+  dialogo("Lendo relatório…",file.name,
+    `<p>Preparando leitura… na primeira vez o navegador baixa as ferramentas (~15 MB), depois fica mais rápido.</p><div class="bar"><div id="pb"></div></div>
+     <p class="mu" style="font-size:13px">O PDF é processado aqui no seu navegador. Leva cerca de 1 minuto para 40 parcelas.</p>`,
+    [["Cancelar","",()=>{cancelado=true;dlg.close()}]]);
+  let cancelado=false, workers=[];
+  try{
+    await Promise.all([carregarScript(CONFIG.libs.pdfjs),carregarScript(CONFIG.libs.tesseract)]);
+    pdfjsLib.GlobalWorkerOptions.workerSrc=CONFIG.libs.pdfjsWorker;
+    const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
+    progresso("Carregando OCR…",.02);
+
+    const nW=Math.max(2,Math.min(4,(navigator.hardwareConcurrency||4)-1));
+    const opt={langPath:new URL(CONFIG.ocr.modelo,location.href).href.replace(/\/$/,"")};
+    const sched=Tesseract.createScheduler();
+    for(let i=0;i<nW;i++){const w=await Tesseract.createWorker("eng",1,opt);await w.setParameters({tessedit_char_whitelist:"0123456789,",tessedit_pageseg_mode:"7"});sched.addWorker(w);workers.push(w)}
+    const wt=await Tesseract.createWorker("eng",1,opt); await wt.setParameters({tessedit_pageseg_mode:"7"}); workers.push(wt);
+
+    // Data do relatório: da capa ("Data: dd/mm/aaaa"); se não achar, do nome do arquivo
+    let iso=null, isoArq=null; const mf=file.name.match(/(\d{2})[-_.](\d{2})[-_.](\d{4})/); if(mf) isoArq=`${mf[3]}-${mf[2]}-${mf[1]}`;
+
+    const O=CONFIG.ocr, linhas=[];
+    for(let p=1;p<=pdf.numPages;p++){
+      if(cancelado) return;
+      progresso(`Página ${p} de ${pdf.numPages}`,.05+.95*(p-1)/pdf.numPages);
+      const pg=await pdf.getPage(p), v1=pg.getViewport({scale:1}), vp=pg.getViewport({scale:O.larguraPx/v1.width});
+      const cv=document.createElement("canvas"); cv.width=Math.round(vp.width); cv.height=Math.round(vp.height);
+      await pg.render({canvasContext:cv.getContext("2d"),viewport:vp}).promise;
+
+      const tit=(await wt.recognize(recortar(cv,...O.titulo,1,null))).data.text;
+      const mt=tit.match(/(\d{1,2})\s*[-–]\s*([AB8])\b/);
+      if(!mt){ // página sem parcela (capa, resumo...) – tenta achar a data
+        if(!iso){
+          await wt.setParameters({tessedit_pageseg_mode:"3"});
+          const t=(await wt.recognize(cv)).data.text; await wt.setParameters({tessedit_pageseg_mode:"7"});
+          const md=t.match(/Data\s*:?\s*(\d{2})\/(\d{2})\/(\d{4})/i)||t.match(/(\d{2})\/(\d{2})\/(\d{4})/); if(md)iso=`${md[3]}-${md[2]}-${md[1]}`}
+        pg.cleanup(); continue;
+      }
+      const nome=mt[1].padStart(2,"0")+(mt[2]==="8"?"B":mt[2]);
+      const [y0,y1]=O.linhaValores, ks=Object.keys(O.colunas);
+      const jobs=[]; ks.forEach(k=>O.limiares.forEach(t=>jobs.push(sched.addJob("recognize",recortar(cv,O.colunas[k][0],y0,O.colunas[k][1],y1,O.ampliar,t)))));
+      const res=await Promise.all(jobs), nL=O.limiares.length;
+      const v={},duv={}; ks.forEach((k,i)=>{const r=votar(res.slice(i*nL,i*nL+nL).map(x=>numero(x.data.text,k==="dm"||k==="dp")));v[k]=r.v;duv[k]=!r.ok});
+      if(v.dm==null&&v.dp!=null){v.dm=v.dp;duv.dm=true}            // dias manejados = dias plantados
+      linhas.push({n:nome,pag:p,dp:v.dp,duv,v:[v.dm,v.irr,v.ch,v.efm,v.efp,v.etp,v.etc,v.st]});
+      pg.cleanup();
+    }
+    progresso("Concluído",1);
+    await sched.terminate(); await wt.terminate(); workers=[];
+    if(!linhas.length) throw new Error("Nenhuma parcela encontrada. O PDF tem o mesmo layout do relatório “Parcelas › Resultado do Manejo”?");
+    revisar(linhas,iso||isoArq,file.name);
+  }catch(e){
+    console.error(e);
+    dialogo("Não foi possível ler o PDF",file.name,`<p class="bad">${e.message||e}</p><p class="mu">Verifique a conexão com a internet (as ferramentas de leitura são baixadas na primeira vez) e se o PDF é o relatório semanal padrão.</p>`,[["Fechar","",()=>dlg.close()]]);
+  }finally{ for(const w of workers){try{await w.terminate()}catch(e){}} }
+}
+
+function aviso(t){const d=$("toast");d.textContent=t;d.classList.add("show");clearTimeout(aviso.t);aviso.t=setTimeout(()=>d.classList.remove("show"),5000)}
+
+/* ---- Revisão (só aparece se algo precisar de conferência) ---- */
+const RV_COLS=[["d","Dias"],["irr","Irrig."],["ch","Chuva"],["efm","Ef. mm"],["efp","Ef. %"],["etp","ETp"],["etc","ETc"],["st","Estresse"]];
+function validar(L){
+  const avisos=[], ant=Object.fromEntries(ATUAL.parcelas.map(r=>[r[0],r]));
+  const vistos={};
+  L.forEach(l=>{
+    l.x=new Set(); const v=l.v, nm=l.n;
+    if(!/^\d{2}[AB]$/.test(nm)){avisos.push(`Página ${l.pag}: nome da parcela não reconhecido (“${nm}”).`);l.x.add("n")}
+    if(vistos[nm]){avisos.push(`${nm} aparece mais de uma vez (páginas ${vistos[nm]} e ${l.pag}).`);l.x.add("n")} vistos[nm]=l.pag;
+    v.forEach((x,i)=>{if(x==null||isNaN(x)){l.x.add(i);avisos.push(`${nm}: ${RV_COLS[i][1]} não lido.`)}});
+    Object.entries(l.duv||{}).forEach(([k,d])=>{const i=["dm","irr","ch","efm","efp","etp","etc","st"].indexOf(k);if(i>=0&&d&&!l.x.has(i)){l.x.add(i);avisos.push(`${nm}: ${RV_COLS[i][1]} com leitura incerta – confira no PDF (pág. ${l.pag}).`)}});
+    if(l.dp!=null&&v[0]!=null&&l.dp!==v[0]){l.x.add(0);avisos.push(`${nm}: dias manejados (${v[0]}) ≠ dias plantados (${l.dp}) – confira.`)}
+    if(v[4]!=null&&(v[4]>100||v[4]<0)){l.x.add(4);avisos.push(`${nm}: irrigação efetiva ${f1(v[4])}% fora de 0–100%.`)}
+    if(v[3]!=null&&v[1]!=null&&v[3]>v[1]+.01){l.x.add(3);avisos.push(`${nm}: irrigação efetiva (mm) maior que a irrigação.`)}
+    if(v[6]!=null&&v[5]!=null&&v[6]>v[5]+.01){l.x.add(6);avisos.push(`${nm}: ETc maior que ETp.`)}
+    if(v[7]!=null&&v[7]>50){l.x.add(7);avisos.push(`${nm}: estresse ${f1(v[7])}% parece alto demais.`)}
+  });
+  const faltam=Object.keys(ant).filter(n=>!vistos[n]);if(faltam.length)avisos.push(`Parcelas que estavam no painel e não apareceram neste PDF: ${faltam.join(", ")}.`)
+  return avisos;
+}
+function revisar(L,iso,nomeArq){
+  L.sort((a,b)=>a.n.localeCompare(b.n));
+  // Leitura limpa e data conhecida: aplica direto, sem tela de conferência
+  if(iso&&!validar(L).length){
+    dlg.close(); carregar({data:iso,parcelas:L.map(l=>[l.n,...l.v])}); draw();
+    aviso(`✅ Relatório de ${dataBR(iso)} carregado · ${L.length} parcelas`); window.scrollTo({top:0,behavior:"smooth"}); return;
+  }
+  iso=iso||new Date().toISOString().slice(0,10);
+  const corpo=()=>`
+    <div class="ctl"><label>Data do relatório: <input type="date" id="rvData" value="${iso}"></label>
+    <span class="mu">${L.length} parcelas lidas de <b>${nomeArq.replace(/[<>&]/g,"")}</b>. Confira os campos destacados e corrija se precisar.</span></div>
+    <div id="rvAv"></div>
+    <div class="tw"><table id="rv"><thead><tr><th>Parcela</th>${RV_COLS.map(c=>`<th>${c[1]}</th>`).join("")}</tr></thead><tbody>
+    ${L.map((l,j)=>`<tr data-j="${j}"><td><input class="n" data-j="${j}" data-i="n" value="${l.n}"></td>${l.v.map((x,i)=>`<td><input inputmode="decimal" data-j="${j}" data-i="${i}" value="${x==null?"":(i===0?String(x):x.toFixed(2).replace(".",","))}"></td>`).join("")}</tr>`).join("")}
+    </tbody></table></div>`;
+  dialogo("Conferir dados lidos","",corpo(),[["Cancelar","",()=>dlg.close()],["✔ Aplicar ao painel","pri",aplicar]]);
+  const atualiza=()=>{
+    const av=validar(L);
+    $("rvAv").innerHTML=av.length?`<ul class="warns">${av.slice(0,30).map(a=>`<li>${a}</li>`).join("")}${av.length>30?`<li>… e mais ${av.length-30}</li>`:""}</ul>`:`<p class="ok">✅ Nenhuma inconsistência encontrada.</p>`;
+    document.querySelectorAll("#rv tbody tr").forEach(tr=>{const l=L[+tr.dataset.j];tr.classList.toggle("warn",l.x.size>0);
+      tr.querySelectorAll("input").forEach(inp=>inp.classList.toggle("x",l.x.has(inp.dataset.i==="n"?"n":+inp.dataset.i)))});
+  };
+  $("rv").addEventListener("input",e=>{const t=e.target,l=L[+t.dataset.j];if(!l)return;
+    if(t.dataset.i==="n") l.n=t.value.trim().toUpperCase(); else {const x=parseFloat(t.value.replace(/\./g,"").replace(",","."));l.v[+t.dataset.i]=isNaN(x)?null:x;if(l.duv)l.duv[["dm","irr","ch","efm","efp","etp","etc","st"][+t.dataset.i]]=false;if(+t.dataset.i===0)l.dp=null}
+    atualiza()});
+  $("rvData").addEventListener("change",atualiza);
+  atualiza();
+
+  function aplicar(){
+    const d=$("rvData").value;
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){alert("Informe a data do relatório.");return}
+    const ruins=L.filter(l=>!/^\d{2}[AB]$/.test(l.n)||l.v.some(x=>x==null||isNaN(x)));
+    if(ruins.length&&!confirm(`${ruins.length} parcela(s) com nome ou valor em branco serão ignoradas: ${ruins.map(l=>l.n||"?").join(", ")}. Continuar?`))return;
+    const parcelas=L.filter(l=>!ruins.includes(l)).map(l=>[l.n,...l.v.map(x=>Math.round(x*100)/100)]);
+    dlg.close(); carregar({data:d,parcelas}); draw();
+    aviso(`✅ Relatório de ${dataBR(d)} carregado · ${parcelas.length} parcelas`); window.scrollTo({top:0,behavior:"smooth"});
+  }
+}
+
+/* ================== EVENTOS ================== */
+$("mt").innerHTML=Object.entries(M).map(([k,v],i)=>`<button data-v="${k}" class="${i?"":"on"}">${v[0]}</button>`).join("");
+[["fl","f"],["mt","m"],["gr","g"],["so","s"]].forEach(([id,k])=>$(id).addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  S[k]=b.dataset.v; [...$(id).children].forEach(x=>x.classList.toggle("on",x===b)); draw();
+}));
+$("tb").tHead.addEventListener("click",e=>{const th=e.target.closest("th");if(!th)return;const k=th.dataset.k;S.ta=S.tk===k?!S.ta:k==="n";S.tk=k;tabela()});
+$("q").addEventListener("input",e=>{S.q=e.target.value.trim().toLowerCase();tabela()});
+$("csv").addEventListener("click",exportarCSV);
+$("up").addEventListener("click",()=>$("file").click());
+$("file").addEventListener("change",e=>{const f=e.target.files[0];e.target.value="";if(f)lerPDF(f)});
+let dragN=0;
+addEventListener("dragenter",e=>{if([...e.dataTransfer.types].includes("Files")){dragN++;$("drop").classList.add("show")}});
+addEventListener("dragleave",()=>{if(--dragN<=0){dragN=0;$("drop").classList.remove("show")}});
+addEventListener("dragover",e=>e.preventDefault());
+addEventListener("drop",e=>{e.preventDefault();dragN=0;$("drop").classList.remove("show");
+  const f=[...e.dataTransfer.files].find(f=>/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name));if(f&&!dlg.open)lerPDF(f)});
+
+const root=document.documentElement;
+try{const t=localStorage.getItem("tema");if(t)root.dataset.theme=t}catch(e){}
+$("theme").addEventListener("click",()=>{
+  const escuro=root.dataset.theme?root.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;
+  root.dataset.theme=escuro?"light":"dark"; try{localStorage.setItem("tema",root.dataset.theme)}catch(e){} graficos();
+});
+matchMedia("(prefers-color-scheme:dark)").addEventListener("change",()=>{if(!root.dataset.theme)graficos()});
+
+/* ================== INÍCIO ================== */
+carregar(INICIAL); draw();
+</script>
+</body>
+</html>
