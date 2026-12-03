@@ -108,7 +108,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 </section>
 
 <section class="c">
-  <h2>Irrigação × Chuva × ETc por pivô (mm)</h2>
+  <h2>Irrigação × Chuva por pivô (mm)</h2>
   <div class="box"><canvas id="c2"></canvas></div>
 </section>
 
@@ -234,6 +234,21 @@ function kpis(){
 }
 
 let c1,c2,c3;
+/* Escreve o valor em cima de cada barra (na vertical quando a barra é estreita) */
+const rotulos={id:"rotulos",afterDatasetsDraw(ch,_,o){
+  if(!o||!o.fmt) return;
+  const g=ch.ctx; g.save(); g.fillStyle=css("--tx"); g.font=`600 ${o.size||11}px ${Chart.defaults.font.family}`;
+  ch.data.datasets.forEach((ds,i)=>{
+    const meta=ch.getDatasetMeta(i); if(meta.type!=="bar"||meta.hidden) return;
+    meta.data.forEach((el,j)=>{
+      const v=ds.data[j]; if(v==null||isNaN(v)) return;
+      const t=o.fmt(v), tw=g.measureText(t).width, bw=el.width||0;
+      if(tw<=bw+4){g.textAlign="center";g.textBaseline="bottom";g.fillText(t,el.x,el.y-3)}
+      else{g.save();g.translate(el.x,el.y-4);g.rotate(-Math.PI/2);g.textAlign="left";g.textBaseline="middle";g.fillText(t,0,0);g.restore()}
+    });
+  });
+  g.restore();
+}};
 function graficos(){
   if(typeof Chart==="undefined"){document.querySelectorAll(".box").forEach(b=>b.innerHTML='<div class="err">Não foi possível carregar os gráficos (sem internet?).</div>');return}
   let a=dados(); if(S.s==="s") a=[...a].sort((x,y)=>y[S.m]-x[S.m]);
@@ -244,16 +259,17 @@ function graficos(){
   c1=new Chart($("c1"),{data:{labels:a.map(x=>x.n),datasets:[
       {type:"bar",label:M[S.m][0],data:a.map(x=>x[S.m]),backgroundColor:a.map(x=>x[S.m]>=av?p:p+"66"),borderRadius:4},
       {type:"line",label:"Média",data:a.map(()=>av),borderColor:w,borderDash:[6,4],pointRadius:0,borderWidth:2}]},
-    options:{maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.dataset.type==="line"?"Média: "+f1(c.parsed.y):f1(c.parsed.y)+" "+M[S.m][1]}}},
-      scales:{x:{grid:{display:false}},y:{grid:{color:bd},beginAtZero:true}}}});
+    plugins:[rotulos],
+    options:{maintainAspectRatio:false,plugins:{rotulos:{fmt:S.m==="mmd"?f2:f1,size:10},legend:{display:false},tooltip:{callbacks:{label:c=>c.dataset.type==="line"?"Média: "+f1(c.parsed.y):f1(c.parsed.y)+" "+M[S.m][1]}}},
+      scales:{x:{grid:{display:false}},y:{grid:{color:bd},beginAtZero:true,grace:"15%"}}}});
 
   const P=porPivo(filtra(R));
   c2&&c2.destroy();
   c2=new Chart($("c2"),{type:"bar",data:{labels:P.map(x=>x.n),datasets:[
       {label:"Irrigação",data:P.map(x=>x.irr),backgroundColor:css("--a"),borderRadius:3},
-      {label:"Chuva",data:P.map(x=>x.ch),backgroundColor:p,borderRadius:3},
-      {label:"ETc",data:P.map(x=>x.etc),backgroundColor:w,borderRadius:3}]},
-    options:{maintainAspectRatio:false,scales:{x:{grid:{display:false}},y:{grid:{color:bd},beginAtZero:true}},plugins:{legend:{position:"bottom"},
+      {label:"Chuva",data:P.map(x=>x.ch),backgroundColor:p,borderRadius:3}]},
+    plugins:[rotulos],
+    options:{maintainAspectRatio:false,scales:{x:{grid:{display:false}},y:{grid:{color:bd},beginAtZero:true,grace:"15%"}},plugins:{rotulos:{fmt:v=>fmt(v,0),size:10},legend:{position:"bottom"},
       tooltip:{callbacks:{label:c=>c.dataset.label+": "+f1(c.parsed.y)+" mm"}}}}});
 
   const F=filtra(R);
