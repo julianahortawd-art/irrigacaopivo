@@ -72,6 +72,10 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .ok{color:var(--g);font-size:13px;margin:0 0 12px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--g);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:60;box-shadow:0 6px 20px rgba(0,0,0,.2)}
 #toast.show{opacity:1;transform:translate(-50%,0)}
+/* modo exportação (PDF) */
+html.exp body{width:1120px;max-width:1120px}
+html.exp header .right,html.exp section.c .right,html.exp footer{display:none!important}
+html.exp .box{height:270px}
 @media (max-width:600px){.box{height:280px}.k b{font-size:22px}}
 </style>
 </head>
@@ -87,6 +91,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   </div>
   <div class="right">
     <button class="btn pri" id="up">📄 Enviar relatório PDF</button>
+    <button class="btn" id="pdf">⬇️ Baixar PDF</button>
     <input type="file" id="file" accept="application/pdf,.pdf" hidden>
     <div class="seg" id="fl" aria-label="Filtrar lado">
       <button class="on" data-v="T">Todas</button><button data-v="A">A</button><button data-v="B">B</button>
@@ -158,7 +163,9 @@ const CONFIG = {
   libs: {
     pdfjs: "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",
     pdfjsWorker: "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js",
-    tesseract: "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"
+    tesseract: "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js",
+    html2canvas: "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js",
+    jspdf: "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"
   },
   /* Posição dos números na tela do relatório (fração da largura/altura da página).
      Calibrado no layout "Parcelas › Resultado do Manejo". Só mexa se o layout do PDF mudar. */
@@ -469,6 +476,80 @@ function revisar(L,iso,nomeArq){
   }
 }
 
+/* ================== BAIXAR PDF DO PAINEL ================== */
+const espera=ms=>new Promise(r=>setTimeout(r,ms));
+/* Tabela desenhada como texto no PDF (quebra de página entre linhas, cabeçalho repetido) */
+function tabelaPDF(doc,y,{MG,W,TOP,BOT}){
+  const heads=[...$("tb").tHead.rows[0].cells].map(c=>c.textContent.replace(/[▲▼]/g,"").trim());
+  const rows=[...$("tb").tBodies[0].rows].filter(r=>r.cells.length===heads.length);
+  const RH=5.6, HH=7, cw=W/heads.length;
+  const cab=()=>{doc.setFillColor(11,92,171);doc.rect(MG,y,W,HH,"F");doc.setFont("helvetica","bold");doc.setFontSize(8.5);doc.setTextColor(255);
+    heads.forEach((h,i)=>doc.text(h,i?MG+cw*(i+1)-2:MG+2,y+HH/2+1.2,{align:i?"right":"left"}));y+=HH};
+  if(y+12+HH+RH*3>BOT){doc.addPage();y=TOP}
+  doc.setFont("helvetica","bold");doc.setFontSize(11);doc.setTextColor(18,38,58);doc.text("Tabela de parcelas",MG,y+5);y+=9;
+  cab();
+  rows.forEach((r,k)=>{
+    if(y+RH>BOT){doc.addPage();y=TOP;cab()}
+    if(k%2){doc.setFillColor(244,247,251);doc.rect(MG,y,W,RH,"F")}
+    [...r.cells].forEach((c,i)=>{
+      const bad=c.classList.contains("bad"),good=c.classList.contains("good");
+      doc.setFont("helvetica",i===0||bad?"bold":"normal");doc.setFontSize(8.5);
+      if(bad)doc.setTextColor(201,42,42);else if(good)doc.setTextColor(47,158,68);else doc.setTextColor(18,38,58);
+      doc.text(c.textContent.trim(),i?MG+cw*(i+1)-2:MG+2,y+RH/2+1.2,{align:i?"right":"left"});
+    });
+    y+=RH;
+  });
+  doc.setDrawColor(223,230,238);doc.line(MG,y,MG+W,y);
+  doc.setFont("helvetica","normal");doc.setTextColor(91,107,124);doc.setFontSize(7.5);
+  doc.text("Ef. (%) em vermelho: abaixo de "+CONFIG.limiteEficiencia+"%",MG,y+4);
+  return y+8;
+}
+async function baixarPDF(){
+  const btn=$("pdf"), txt=btn.textContent; btn.disabled=true; btn.textContent="⏳ Gerando PDF…";
+  const root=document.documentElement, temaAnt=root.dataset.theme, subAnt=$("sub").textContent, anim=Chart.defaults.animation, dpr=Chart.defaults.devicePixelRatio;
+  try{
+    await Promise.all([carregarScript(CONFIG.libs.html2canvas),carregarScript(CONFIG.libs.jspdf)]);
+    // layout fixo, tema claro, sem animação
+    root.dataset.theme="light"; root.classList.add("exp"); Chart.defaults.animation=false; Chart.defaults.devicePixelRatio=3;   // gráficos em alta resolução
+    if(S.f!=="T") $("sub").textContent=subAnt+" · Lado "+S.f;
+    window.scrollTo(0,0); await espera(60); graficos(); await espera(250);
+
+    const partes=[document.querySelector("header"),$("kpis"),...document.querySelectorAll("section.c")].filter(e=>e.offsetParent!==null);
+    const {jsPDF}=window.jspdf, doc=new jsPDF({orientation:"landscape",unit:"mm",format:"a4"});
+    const PW=297,PH=210,MG=10,W=PW-2*MG,TOP=MG,BOT=PH-MG-6,ESP=4;
+    let y=TOP;
+    for(const el of partes){
+      if(el.contains($("tb"))){y=tabelaPDF(doc,y,{PW,PH,MG,W,TOP,BOT});continue}
+      const cv=await html2canvas(el,{scale:3,backgroundColor:"#f4f7fb",logging:false,useCORS:true});
+      const mmPx=W/cv.width; let h=cv.height*mmPx;
+      if(h<=BOT-TOP){                                   // cabe numa página
+        if(y+h>BOT){doc.addPage();y=TOP}
+        doc.addImage(cv.toDataURL("image/png"),"PNG",MG,y,W,h,undefined,"FAST"); y+=h+ESP;
+      }else{                                            // muito alto (tabela): fatia em páginas
+        let sy=0;
+        while(sy<cv.height){
+          if(BOT-y<30){doc.addPage();y=TOP}
+          const pxCabe=Math.floor((BOT-y)/mmPx), ph=Math.min(pxCabe,cv.height-sy);
+          const f=document.createElement("canvas"); f.width=cv.width; f.height=ph;
+          f.getContext("2d").drawImage(cv,0,sy,cv.width,ph,0,0,cv.width,ph);
+          doc.addImage(f.toDataURL("image/png"),"PNG",MG,y,W,ph*mmPx,undefined,"FAST"); y+=ph*mmPx+ESP; sy+=ph;
+        }
+      }
+    }
+    const n=doc.getNumberOfPages(), gerado=new Date().toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"});
+    for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(120);
+      doc.text(`Grupo Agroparanã · Irrigação de Pivô · ${CONFIG.safra} · relatório de ${dataBR(ATUAL.data)}`,MG,PH-6);
+      doc.text(`Gerado em ${gerado} · página ${i} de ${n}`,PW-MG,PH-6,{align:"right"})}
+    doc.save(`Painel_Irrigacao_${dataBR(ATUAL.data).replace(/\//g,"-")}${S.f!=="T"?"_Lado"+S.f:""}.pdf`);
+  }catch(e){
+    console.error(e); alert("Não foi possível gerar o PDF: "+(e.message||e)+"\nVerifique a conexão com a internet.");
+  }finally{
+    root.classList.remove("exp"); if(temaAnt) root.dataset.theme=temaAnt; else delete root.dataset.theme;
+    $("sub").textContent=subAnt; Chart.defaults.animation=anim; Chart.defaults.devicePixelRatio=dpr; graficos();
+    btn.disabled=false; btn.textContent=txt;
+  }
+}
+
 /* ================== EVENTOS ================== */
 $("mt").innerHTML=Object.entries(M).map(([k,v],i)=>`<button data-v="${k}" class="${i?"":"on"}">${v[0]}</button>`).join("");
 [["fl","f"],["mt","m"],["gr","g"],["so","s"]].forEach(([id,k])=>$(id).addEventListener("click",e=>{
@@ -478,6 +559,7 @@ $("mt").innerHTML=Object.entries(M).map(([k,v],i)=>`<button data-v="${k}" class=
 $("tb").tHead.addEventListener("click",e=>{const th=e.target.closest("th");if(!th)return;const k=th.dataset.k;S.ta=S.tk===k?!S.ta:k==="n";S.tk=k;tabela()});
 $("q").addEventListener("input",e=>{S.q=e.target.value.trim().toLowerCase();tabela()});
 $("csv").addEventListener("click",exportarCSV);
+$("pdf").addEventListener("click",baixarPDF);
 $("up").addEventListener("click",()=>$("file").click());
 $("file").addEventListener("change",e=>{const f=e.target.files[0];e.target.value="";if(f)lerPDF(f)});
 let dragN=0;
